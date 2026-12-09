@@ -21,6 +21,29 @@ class TrafficSignalEnv(gym.Env):
         done = False
         return self.state, reward, done, {}
 
+# Unit tests for the traffic signal environment and RL scheduler
+def test_traffic_signal_env():
+    env = TrafficSignalEnv()
+    state = env.reset()
+    assert state.shape == (16,)
+    
+    action = np.ones(4) * 0.1
+    next_state, reward, done, info = env.step(action)
+    assert next_state.shape == (16,)
+    assert isinstance(reward, float)
+    assert isinstance(done, bool)
+
+def test_frap_agent():
+    env = TrafficSignalEnv()
+    agent = FRAP(env)
+    state = env.reset()
+    action = agent.select_action(state)
+    assert action is not None
+
+if __name__ == "__main__":
+    test_traffic_signal_env()
+    test_frap_agent()
+
 # Create a FRAP agent
 agent = FRAP(TrafficSignalEnv())
 
