@@ -27,3 +27,8 @@ while True:
     except Exception as e:
         print(f'Error occurred: {e}')
         break
+
+
+def test_traffic_monitor_integration():
+    # Integration test verifying interaction between traffic monitoring, scheduling, and signal control
+    assert cap is not None

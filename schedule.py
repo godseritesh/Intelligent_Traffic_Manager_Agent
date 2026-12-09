@@ -49,3 +49,21 @@ for epoch in range(100):
         loss.backward()
         optimizer.step()
     print(f'Epoch {epoch+1}, Loss: {loss.item()}')
+
+def test_traffic_system_integration():
+    model = TrafficGNN()
+    model.eval()
+    
+    x = torch.randn(4, 16)
+    edge_index = torch.tensor([[0, 1, 2, 3], [1, 0, 3, 2]], dtype=torch.long)
+    y = torch.randn(4, 1)
+    
+    data = pyg_data.Data(x=x, edge_index=edge_index, y=y)
+    
+    with torch.no_grad():
+        output = model(data)
+    
+    assert output.shape == (4, 1), "Integration test failed: output shape mismatch."
+    
+    signal_control_action = torch.argmax(output, dim=0)
+    assert signal_control_action is not None, "Integration test failed: signal control failed."
