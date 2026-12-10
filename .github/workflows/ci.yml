@@ -75,4 +75,6 @@ jobs:
           echo "Running unit tests..."
           # Replace this with the actual command to run your unit tests
           # For example: python -m unittest discover -s tests
+          echo "Running GNN unit tests..."
+          python -m unittest discover -s tests
           echo "No unit tests to run."
