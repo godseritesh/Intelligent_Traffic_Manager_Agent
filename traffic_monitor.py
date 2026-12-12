@@ -27,3 +27,7 @@ while True:
     except Exception as e:
         print(f'Error occurred: {e}')
         break
+
+
+def test_traffic_monitor():
+    assert cap is not None

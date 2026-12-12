@@ -2,6 +2,7 @@ import torch
 import torch.nn as nn
 import torch_geometric.nn as pyg_nn
 import torch_geometric.data as pyg_data
+import unittest
 
 class TrafficGNN(nn.Module):
     def __init__(self):
@@ -41,11 +42,24 @@ model = TrafficGNN()
 criterion = nn.MSELoss()
 optimizer = torch.optim.Adam(model.parameters(), lr=0.001)
 
-for epoch in range(100):
-    for data in data_loader:
-        optimizer.zero_grad()
-        output = model(data)
-        loss = criterion(output, data.y)
-        loss.backward()
-        optimizer.step()
-    print(f'Epoch {epoch+1}, Loss: {loss.item()}')
+class TestSchedule(unittest.TestCase):
+    def test_traffic_gnn_forward(self):
+        model = TrafficGNN()
+        x = torch.randn(4, 16)
+        edge_index = torch.tensor([[0, 1, 2, 3], [1, 2, 3, 0]], dtype=torch.long)
+        y = torch.randn(4, 1)
+        data = pyg_data.Data(x=x, edge_index=edge_index, y=y)
+        out = model(data)
+        self.assertEqual(out.shape, (4, 1))
+
+    def test_traffic_dataset(self):
+        x = torch.randn(2, 16)
+        edge_index = torch.tensor([[0], [1]], dtype=torch.long)
+        y = torch.randn(2, 1)
+        data = pyg_data.Data(x=x, edge_index=edge_index, y=y)
+        dataset = TrafficDataset([data])
+        self.assertEqual(len(dataset), 1)
+        self.assertEqual(dataset[0], data)
+
+if __name__ == '__main__':
+    unittest.main()
