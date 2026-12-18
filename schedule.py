@@ -28,24 +28,3 @@ class TrafficDataset(pyg_data.Dataset):
         return len(self.data_list)
 
     def __getitem__(self, idx):
-        data = self.data_list[idx]
-        return data
-
-# Create a data loader for the traffic data
-data_list = [...]  # list of traffic data
-dataset = TrafficDataset(data_list)
-data_loader = pyg_data.DataLoader(dataset, batch_size=32, shuffle=True)
-
-# Train the graph neural network
-model = TrafficGNN()
-criterion = nn.MSELoss()
-optimizer = torch.optim.Adam(model.parameters(), lr=0.001)
-
-for epoch in range(100):
-    for data in data_loader:
-        optimizer.zero_grad()
-        output = model(data)
-        loss = criterion(output, data.y)
-        loss.backward()
-        optimizer.step()
-    print(f'Epoch {epoch+1}, Loss: {loss.item()}')
