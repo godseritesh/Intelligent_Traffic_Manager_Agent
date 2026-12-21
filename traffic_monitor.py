@@ -1,11 +1,16 @@
 import cv2
+import time
 # (Load the video capture device)
 cap = cv2.VideoCapture('traffic_video.mp4') #You can add live capture feed of camera module using Android API:- https://shorturl.at/fMBjd
 while True:
     try:
         ret, frame = cap.read()
         if not ret:
-            break
+            print("Frame read failed. Attempting to reconnect...")
+            cap.release()
+            time.sleep(2)
+            cap = cv2.VideoCapture('traffic_video.mp4')
+            continue
 
         # Convert the frame to grayscale
         gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
@@ -26,4 +31,9 @@ while True:
         print(f'Vehicle count: {vehicle_count}')
     except Exception as e:
         print(f'Error occurred: {e}')
-        break
+        try:
+            cap.release()
+        except:
+            pass
+        time.sleep(2)
+        cap = cv2.VideoCapture('traffic_video.mp4')
