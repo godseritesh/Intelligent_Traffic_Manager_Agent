@@ -1,11 +1,25 @@
 import cv2
 # (Load the video capture device)
-cap = cv2.VideoCapture('traffic_video.mp4') #You can add live capture feed of camera module using Android API:- https://shorturl.at/fMBjd
+source = 'traffic_video.mp4' #You can add live capture feed of camera module using Android API:- https://shorturl.at/fMBjd
+cap = cv2.VideoCapture(source)
+reconnect_attempts = 5
 while True:
     try:
         ret, frame = cap.read()
         if not ret:
-            break
+            print("Stream disconnected or ended. Attempting to reconnect...")
+            cap.release()
+            attempts = 0
+            while attempts < reconnect_attempts:
+                cap = cv2.VideoCapture(source)
+                if cap.isOpened():
+                    print("Successfully reconnected to camera feed.")
+                    break
+                attempts += 1
+            else:
+                print("Max reconnection attempts reached. Exiting.")
+                break
+            continue
 
         # Convert the frame to grayscale
         gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
@@ -26,4 +40,21 @@ while True:
         print(f'Vehicle count: {vehicle_count}')
     except Exception as e:
         print(f'Error occurred: {e}')
-        break
+        try:
+            cap.release()
+        except:
+            pass
+        attempts = 0
+        reconnected = False
+        while attempts < reconnect_attempts:
+            try:
+                cap = cv2.VideoCapture(source)
+                if cap.isOpened():
+                    reconnected = True
+                    print("Successfully reconnected after exception.")
+                    break
+            except:
+                pass
+            attempts += 1
+        if not reconnected:
+            break
