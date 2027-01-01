@@ -5,7 +5,10 @@ while True:
     try:
         ret, frame = cap.read()
         if not ret:
-            break
+            print("Frame read failed. Attempting to reconnect...")
+            cap.release()
+            cap = cv2.VideoCapture('traffic_video.mp4')
+            continue
 
         # Convert the frame to grayscale
         gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
@@ -26,4 +29,8 @@ while True:
         print(f'Vehicle count: {vehicle_count}')
     except Exception as e:
         print(f'Error occurred: {e}')
-        break
+        try:
+            cap.release()
+            cap = cv2.VideoCapture('traffic_video.mp4')
+        except:
+            break
